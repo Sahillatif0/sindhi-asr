@@ -1,0 +1,140 @@
+# Sindhi ASR — Whisper Medium (Perso-Arabic) 🎙️
+
+[![Hugging Face PyTorch](https://img.shields.io/badge/🤗%20Hugging%20Face-whisper--medium--sindhi-blue)](https://huggingface.co/sahillatif0/whisper-medium-sindhi)
+[![Hugging Face CT2 FP16](https://img.shields.io/badge/🤗%20faster--whisper-FP16-green)](https://huggingface.co/sahillatif0/faster-whisper-medium-sindhi)
+[![Hugging Face CT2 INT8](https://img.shields.io/badge/🤗%20faster--whisper-INT8%20(738MB)-brightgreen)](https://huggingface.co/sahillatif0/faster-whisper-medium-sindhi-int8)
+[![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
+
+> **Open-source Sindhi Automatic Speech Recognition (ASR / Speech-to-Text — سنڌي آواز کان متن)** fine-tuned from `openai/whisper-medium` to transcribe spoken Sindhi into **Perso-Arabic Sindhi script (`سنڌي`)**.
+> Achieves **19.97% WER / 8.60% CER** on `google/fleurs` (`sd_in` test), **16.17% WER** on pure Sindhi, **8.22% WER** on held-out `ai4bharat/Rasa`, and **17.50% WER** on unseen `SaUrSiSynth` voices (vs. `>100%` WER for base `openai/whisper-medium`).
+
+---
+
+## Pretrained Models on Hugging Face
+
+| Repository | Format | Size | Best For |
+| :--- | :--- | ---: | :--- |
+| [**`sahillatif0/whisper-medium-sindhi`**](https://huggingface.co/sahillatif0/whisper-medium-sindhi) | PyTorch `safetensors` (FP16) | 1.46 GB | Hugging Face `transformers`, GPU inference, further fine-tuning |
+| [**`sahillatif0/faster-whisper-medium-sindhi`**](https://huggingface.co/sahillatif0/faster-whisper-medium-sindhi) | CTranslate2 (`float16`) | 1.46 GB | `faster-whisper` on GPU (`float16`/`int8_float16`) or CPU (`int8`) |
+| [**`sahillatif0/faster-whisper-medium-sindhi-int8`**](https://huggingface.co/sahillatif0/faster-whisper-medium-sindhi-int8) | CTranslate2 (`int8`) | **738 MB** | Fast CPU / low-RAM deployments (~1.5–2 GB RAM) |
+
+---
+
+## Quickstart
+
+### Option 1: Fast CPU / GPU with `faster-whisper` (Recommended)
+
+```bash
+pip install faster-whisper
+```
+
+```python
+from faster_whisper import WhisperModel
+
+model = WhisperModel(
+    "sahillatif0/faster-whisper-medium-sindhi-int8",
+    device="cpu",
+    compute_type="int8",
+)
+
+segments, info = model.transcribe(
+    "sample_sindhi.wav",
+    language="sd",
+    beam_size=5,
+    without_timestamps=True,
+    vad_filter=True,
+    condition_on_previous_text=False,
+    no_repeat_ngram_size=6,
+    repetition_penalty=1.05,
+)
+print(" ".join(s.text.strip() for s in segments))
+```
+
+### Option 2: Hugging Face `transformers`
+
+```bash
+pip install transformers torch librosa soundfile
+```
+
+```python
+import torch
+from transformers import pipeline
+
+use_cuda = torch.cuda.is_available()
+pipe = pipeline(
+    "automatic-speech-recognition",
+    model="sahillatif0/whisper-medium-sindhi",
+    dtype=torch.float16 if use_cuda else torch.float32,
+    device=0 if use_cuda else -1,
+)
+
+result = pipe(
+    "sample_sindhi.wav",
+    generate_kwargs={
+        "language": "sindhi",
+        "task": "transcribe",
+        "num_beams": 5,
+        "no_repeat_ngram_size": 6,
+        "max_new_tokens": 320,
+    },
+)
+print(result["text"])
+```
+
+### Option 3: Local Gradio Web UI (CPU)
+
+```bash
+pip install gradio faster-whisper soundfile numpy
+python hf_space/app.py
+```
+
+---
+
+## Evaluation Benchmarks (5-Beam Decoding)
+
+All metrics use normalized Perso-Arabic Sindhi text (preserving distinct Sindhi characters such as `ک` U+06A9 vs. `ڪ` U+06AA):
+
+| Evaluation Split | Clips | Base `openai/whisper-medium` (WER / CER) | **Run B Model (WER / CER)** |
+| :--- | ---: | :---: | :---: |
+| **`google/fleurs` (`sd_in` test — all)** | 980 | ~100%+ | **19.97% / 8.60%** |
+| **`google/fleurs` (`sd_in` test — pure Sindhi, no Latin/digits)** | 737 | — | **16.17% / 5.56%** |
+| **`ai4bharat/Rasa` (held-out validation)** | 500 | — | **8.22% / 2.35%** |
+| **Unseen `SaUrSiSynth` Test (zero-shot voices)** | 269 | 101.25% / 90.45% | **17.50% / 8.79%** |
+| **`FLEURS` 100-Clip Noise Sweep (Clean / 15 dB / 10 dB / 5 dB SNR)** | 100 | 100.53% (Clean) | **26.03% / 29.19% / 33.35% / 40.50%** |
+
+See [`publish_v1_parity_report.json`](publish_v1_parity_report.json) for full PyTorch FP16 vs. CTranslate2 FP16 vs. CTranslate2 INT8 parity metrics (`5.42%` CER between HF FP16 and CT2 INT8, `100%` Perso-Arabic script).
+
+---
+
+## Repository Structure
+
+```text
+sindhi-asr/
+├── scripts/
+│   ├── train_prep.py           # Dataset caching, Perso-Arabic normalization & feature extraction
+│   ├── train_lora.py           # Auto-GPU (A100/L4/T4) LoRA fine-tuning + resumable 5-beam eval
+│   ├── merge_and_quantize.py   # LoRA merge -> FP16 safetensors + CTranslate2 FP16/INT8 + parity gate
+│   ├── publish_hf.py           # Model card generation & Hugging Face Hub upload
+│   └── verify_hub.py           # Fresh round-trip download & CPU INT8 verification
+├── hf_space/
+│   ├── app.py                  # Local / Space Gradio web demo (RTL Sindhi UI, CPU INT8)
+│   ├── requirements.txt
+│   └── packages.txt
+└── publish_v1_parity_report.json
+```
+
+---
+
+## Citation & License
+
+Released under **CC-BY-4.0** (matching `google/fleurs` and `ai4bharat/Rasa`).
+
+```bibtex
+@misc{latif2026whispermediumsindhi,
+  author       = {Sahil Latif},
+  title        = {Whisper Medium Sindhi: Open-Source Perso-Arabic Sindhi Automatic Speech Recognition},
+  year         = {2026},
+  publisher    = {Hugging Face},
+  howpublished = {\url{https://huggingface.co/sahillatif0/whisper-medium-sindhi}}
+}
+```

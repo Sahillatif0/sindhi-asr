@@ -1,0 +1,30 @@
+# Datasets & large audio
+sindhi_asr_datasets/
+rasa_sd_storage/
+unseen_test_audio/
+hf_space/examples/
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.tar.gz
+*.zip
+*.parquet
+*.arrow
+*.safetensors
+*.bin
+
+# Local tools & environments
+.tools/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Secrets & credentials
+.env
+*.pem
+*.key
+client_secret*.json
+mycreds.txt
