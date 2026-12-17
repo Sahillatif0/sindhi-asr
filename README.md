@@ -130,7 +130,7 @@ sindhi-asr/
 Released under **CC-BY-4.0** (matching `google/fleurs` and `ai4bharat/Rasa`).
 
 ```bibtex
-@misc{latif2026whispermediumsindhi,
+@misc{sahil2026whispermediumsindhi,
   author       = {Sahil Latif},
   title        = {Whisper Medium Sindhi: Open-Source Perso-Arabic Sindhi Automatic Speech Recognition},
   year         = {2026},
