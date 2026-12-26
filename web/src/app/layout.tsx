@@ -24,11 +24,11 @@ const notoSindhi = Noto_Naskh_Arabic({
 export const metadata: Metadata = {
   title: "Sindhi Studio — Whisper Medium (Perso-Arabic)",
   description:
-    "Interactive Sindhi speech-to-text demo for sahillatif0/whisper-medium-sindhi: open-source Perso-Arabic Sindhi speech-to-text achieving 19.97% FLEURS WER and running on CPU in 738 MB INT8.",
+    "Sample-only Sindhi speech-to-text explorer with saved transcripts from sahillatif0/whisper-medium-sindhi: open-source Perso-Arabic Sindhi speech-to-text achieving 19.97% FP16 FLEURS WER and a separate 738 MB INT8 CPU export.",
   openGraph: {
     title: "Sindhi Studio — Whisper Medium (Perso-Arabic)",
     description:
-      "Open-source Sindhi Speech-to-Text (سنڌي آواز کان متن). 19.97% FLEURS WER, 8.22% Rasa WER, 738 MB CTranslate2 INT8 CPU model.",
+      "Open-source Sindhi Speech-to-Text (سنڌي آواز کان متن). Saved sample transcripts; 19.97% FP16 FLEURS WER, 8.22% Rasa WER, separate 738 MB CTranslate2 INT8 CPU model.",
     type: "website",
   },
 };
