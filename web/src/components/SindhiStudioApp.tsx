@@ -443,7 +443,7 @@ export function SindhiStudioApp({ serverConfigured }: { serverConfigured: boolea
                   aria-label={isPlaying ? "Pause" : "Play"} onClick={togglePlay}>
                   {isPlaying ? <Pause size={26} weight="fill"/> : <Play size={26} weight="fill"/>}
                 </button>}
-                <div className="studio-track relative flex-1 min-w-[130px]">
+                <div className="studio-track relative flex-1 min-w-[130px] sm:min-w-[200px]">
                   <WaveformVisualizer stream={micStream} isRecording={isRecording} url={activeAudioUrl} progress={currentTime/duration}/>
                   {!isRecording && <>
                     <span className="absolute inset-y-0 w-0.5 bg-[var(--accent)] before:absolute before:-left-1 before:size-2.5 before:bg-inherit before:rounded-full" style={{left:Math.min(100,currentTime/duration*100)+"%"}}/>
@@ -456,21 +456,21 @@ export function SindhiStudioApp({ serverConfigured }: { serverConfigured: boolea
                   <select aria-label="Playback speed" className="studio-box" value={speed} onChange={e => {
                     setSpeed(Number(e.target.value));
                     if(audioRef.current) audioRef.current.playbackRate = Number(e.target.value);
-                  }}>{[0.5,0.75,1,1.25,1.5,2].map(rate => <option key={rate} value={rate}>{rate}?</option>)}</select>
+                  }}>{[0.5,0.75,1,1.25,1.5,2].map(rate => <option key={rate} value={rate}>{rate}×</option>)}</select>
                 </div>}
               </div>
             )}
             {errorMsg && <p role="alert" className="py-3 text-red-600">{errorMsg}</p>}
             {(inputMode !== "samples" || configured) && <button className="studio-box mt-4" disabled={isRecording || isTranscribing || !activeAudioUrl}
               onClick={configured ? runTranscription : () => setSettingsOpen(true)}>
-              {isTranscribing ? "Transcribing?" : configured ? "Transcribe audio" : "Set up live transcription"}
+              {isTranscribing ? "Transcribing…" : configured ? "Transcribe audio" : "Set up live transcription"}
             </button>}
             <div className="studio-line flex-wrap py-5">
               <h2 className="mr-auto text-xl sm:text-2xl tracking-tight font-bold">Sindhi transcript</h2>
               {displayedText && <div className="studio-line text-sm sm:text-base flex-wrap">
                 {inputMode==="samples" && <button className="studio-action" aria-pressed={outputView==="compare"} onClick={() => setOutputView(outputView==="compare"?"runb":"compare")}><Columns/>Compare</button>}
                 <button className="studio-action" onClick={() => copyText("transcript",displayedText)}>{copiedId==="transcript"? <><Check/>Copied</>:<><Copy/>Copy</>}</button>
-                <label className="studio-action relative"><DownloadSimple/>Download
+                <label className="studio-action relative focus-within:outline"><DownloadSimple/>Download
                   <select aria-label="Download transcript" className="absolute inset-0 w-full opacity-0" value="" onChange={e => exportFile(e.target.value as "txt"|"json"|"srt")}>
                     <option disabled value="">Download as</option><option value="txt">Text</option><option value="json">JSON</option><option value="srt">SRT</option>
                   </select>
@@ -478,19 +478,19 @@ export function SindhiStudioApp({ serverConfigured }: { serverConfigured: boolea
               </div>}
             </div>
             {displayedText ? <p className={`font-sindhi pb-5 break-words ${sindhiSizeClass}`} dir="rtl" lang="sd">{displayedText}</p> :
-              <p className="pb-6 text-[var(--text-secondary)]" role="status">{isTranscribing ? "Listening to your clip?" : "Your Sindhi text will appear here after transcription."}</p>}
+              <p className="pb-6 text-[var(--text-secondary)]" role="status">{isTranscribing ? "Listening to your clip…" : "Your Sindhi text will appear here after transcription."}</p>}
             {outputView==="compare" && inputMode==="samples" && <div className="border-t border-[var(--border-strong)] py-5">
               <h3 className="font-semibold">Original Whisper Medium</h3><p className="text-sm">{activeSample.baseNote}</p>
               <p dir="auto" className="font-sindhi text-2xl mt-4">{activeSample.baseOutput}</p>
             </div>}
           </div>
           <div className="studio-line py-3 flex-wrap text-sm text-[var(--text-secondary)]">
-            {displayedText && <span className="mr-auto">{inputMode==="samples" && liveTranscript===null ? "Saved example ? " : ""}{wordCount} words ? {scriptPurity}% Arabic script ? {displayedLatency}s inference</span>}
+            {displayedText && <span className="mr-auto">{inputMode==="samples" && liveTranscript===null ? "Saved example · " : ""}{wordCount} words · {scriptPurity}% Arabic script · {displayedLatency}s inference</span>}
             <label>Text size <select className="ml-1" value={fontStep} onChange={e => setFontStep(Number(e.target.value) as 0|1|2)}>
               <option value={0}>Small</option><option value={1}>Medium</option><option value={2}>Large</option></select></label>
           </div>
           <details className="border-y border-[var(--border-strong)] py-4">
-            <summary className="cursor-pointer">Model and decoding options ? {activeVariantObj.repoId.split("/")[1]}</summary>
+            <summary className="cursor-pointer">Model and decoding options · {activeVariantObj.repoId.split("/")[1]}</summary>
                 <div className="pt-5 border-t border-[var(--border-hairline)] space-y-4">
                   <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
                     Decoding Options
