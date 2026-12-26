@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/check-public-demo.mjs && next build && node scripts/check-public-demo.mjs --built",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "check:public-demo": "node scripts/check-public-demo.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.7",

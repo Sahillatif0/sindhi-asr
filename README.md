@@ -1,12 +1,12 @@
 # Sindhi ASR — Whisper Medium (Perso-Arabic) 🎙️
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-sindhi--asr--studio.vercel.app-0071e3?style=flat)](https://sindhi-asr-studio.vercel.app)
+[![Sample Demo](https://img.shields.io/badge/Sample%20Demo-sindhi--asr--studio.vercel.app-0071e3?style=flat)](https://sindhi-asr-studio.vercel.app)
 [![Hugging Face PyTorch](https://img.shields.io/badge/🤗%20Hugging%20Face-whisper--medium--sindhi-blue)](https://huggingface.co/sahillatif0/whisper-medium-sindhi)
 [![Hugging Face CT2 FP16](https://img.shields.io/badge/🤗%20faster--whisper-FP16-green)](https://huggingface.co/sahillatif0/faster-whisper-medium-sindhi)
 [![Hugging Face CT2 INT8](https://img.shields.io/badge/🤗%20faster--whisper-INT8%20(738MB)-brightgreen)](https://huggingface.co/sahillatif0/faster-whisper-medium-sindhi-int8)
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
-> **Live Interactive Demo:** [**sindhi-asr-studio.vercel.app**](https://sindhi-asr-studio.vercel.app) — Listen to unseen Sindhi broadcasts, compare Run B vs. base Whisper-medium, and inspect live decoding controls.
+> **Interactive Sample Demo:** [**sindhi-asr-studio.vercel.app**](https://sindhi-asr-studio.vercel.app) — Listen to four included Sindhi clips, compare saved Run B outputs with base Whisper Medium, and explore published model exports. The public demo is static and does not accept audio uploads, tokens, or backend URLs. Use the local quickstart below for new transcription.
 >
 > **Open-source Sindhi Automatic Speech Recognition (ASR / Speech-to-Text — سنڌي آواز کان متن)** fine-tuned from `openai/whisper-medium` to transcribe spoken Sindhi into **Perso-Arabic Sindhi script (`سنڌي`)**.
 > Achieves **19.97% WER / 8.60% CER** on `google/fleurs` (`sd_in` test), **16.17% WER** on pure Sindhi, **8.22% WER** on held-out `ai4bharat/Rasa`, and **17.50% WER** on unseen `SaUrSiSynth` voices (vs. `>100%` WER for base `openai/whisper-medium`).
