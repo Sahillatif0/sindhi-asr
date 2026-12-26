@@ -42,11 +42,11 @@ export function WaveformVisualizer({ stream, isRecording, url, progress }: Props
         const samples = buffer.getChannelData(0);
         const stride = samples.length / empty.length;
         const peaks = empty.map((_, i) => {
-          let peak = 0;
+          let energy = 0;
           for (let j = Math.floor(i * stride); j < Math.floor((i + 1) * stride); j++) {
-            peak = Math.max(peak, Math.abs(samples[j]));
+            energy += samples[j] ** 2;
           }
-          return peak;
+          return Math.sqrt(energy / stride);
         });
         const max = Math.max(0.001, ...peaks);
         setBars(peaks.map(peak => peak / max));
