@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -15,7 +16,7 @@ import {
   Stop,
   Sun,
   UploadSimple,
-  WarningCircle,
+  Waveform, PlayCircle, CaretLeft, CaretRight, Info, Columns,
   X,
 } from "@phosphor-icons/react";
 import {
@@ -73,7 +74,7 @@ export function SindhiStudioApp() {
   const [hfToken, setHfToken] = useState("");
 
   // Output state
-  const [outputView, setOutputView] = useState<OutputView>("compare");
+  const [outputView, setOutputView] = useState<OutputView>("runb");
   const [fontStep, setFontStep] = useState<0 | 1 | 2>(1);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [liveTranscript, setLiveTranscript] = useState<string | null>(null);
@@ -192,8 +193,7 @@ export function SindhiStudioApp() {
       audioRef.current.pause();
       setIsPlaying(false);
     } else {
-      audioRef.current.play().catch(() => {});
-      setIsPlaying(true);
+      audioRef.current.play().catch(() => setErrorMsg("Unable to play this clip."));
     }
   };
 
@@ -292,229 +292,71 @@ export function SindhiStudioApp() {
     fontStep === 0
       ? "text-[19px] leading-[2.15]"
       : fontStep === 2
-      ? "text-[26px] sm:text-[30px] leading-[2.25]"
-      : "text-[22px] sm:text-[25px] leading-[2.2]";
+      ? "text-[26px] sm:text-[36px] leading-[2.25]"
+      : "text-[22px] sm:text-[29px] leading-[1.95]";
 
   const activeVariantObj = MODEL_VARIANTS.find((m) => m.id === modelVariant)!;
+  const [speed, setSpeed] = useState(1);
+  const sampleIndex = SAMPLE_CLIPS.indexOf(activeSample);
+  const configured = Boolean(customEndpoint || hfToken);
+  const changeSource = (mode: InputMode, index = sampleIndex) => {
+    setInputMode(mode);
+    setSelectedSampleId(SAMPLE_CLIPS[(index + SAMPLE_CLIPS.length) % SAMPLE_CLIPS.length].id);
+    setLiveTranscript(null);
+    setLiveLatency(null);
+    setErrorMsg(null);
+  };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col">
-      {/* Apple Global Navigation Bar (48px, crisp, zero clutter) */}
-      <header className="sticky top-0 z-40 h-12 apple-nav border-b border-[var(--border-hairline)]">
-        <div className="max-w-[1160px] mx-auto px-5 h-full flex items-center justify-between gap-4">
-          <a href="#studio" className="text-[14px] font-semibold tracking-tight whitespace-nowrap">
-            Sindhi ASR
+    <div className="min-h-dvh">
+      <header className="studio-line mx-auto max-w-[1240px] px-4 sm:px-8">
+        <nav className="studio-line w-full border-b border-[var(--border-strong)] py-3 text-sm sm:text-base">
+          <a href="#studio" className="mr-auto flex items-center gap-2 text-lg sm:text-2xl font-extrabold tracking-tight">
+            <Waveform weight="bold" size={32} color="var(--accent)" />Sindhi Studio
           </a>
-
-          <nav className="hidden md:flex items-center gap-7 text-[12.5px] text-[var(--text-secondary)]">
-            <a href="#studio" className="hover:text-[var(--text-primary)] transition-colors">
-              Studio
-            </a>
-            <a href="#benchmarks" className="hover:text-[var(--text-primary)] transition-colors">
-              Benchmarks
-            </a>
-            <a href="#models" className="hover:text-[var(--text-primary)] transition-colors">
-              Models
-            </a>
-            <a href="#code" className="hover:text-[var(--text-primary)] transition-colors">
-              Quickstart
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              className="h-7 px-2.5 rounded-full text-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-control)] flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <GearSix size={14} />
-              <span className="hidden sm:inline">Engine</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setDarkMode((d) => !d)}
-              className="w-7 h-7 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-control)] flex items-center justify-center transition-colors cursor-pointer"
-              aria-label="Toggle appearance"
-            >
-              {darkMode ? <Sun size={14} /> : <Moon size={14} />}
-            </button>
-
-            <a
-              href="https://github.com/Sahillatif0/sindhi-asr"
-              target="_blank"
-              rel="noreferrer"
-              className="w-7 h-7 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-control)] flex items-center justify-center transition-colors"
-              aria-label="GitHub"
-            >
-              <GithubLogo size={15} />
-            </a>
-
-            <a
-              href="https://huggingface.co/sahillatif0/whisper-medium-sindhi"
-              target="_blank"
-              rel="noreferrer"
-              className="h-7 px-3 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-[12px] font-medium inline-flex items-center gap-1 transition-colors whitespace-nowrap"
-            >
-              <span>Hugging Face</span>
-              <ArrowUpRight size={12} weight="bold" />
-            </a>
-          </div>
-        </div>
+          <a className="studio-action" href="#benchmarks" aria-label="About the model"><Info className="sm:hidden"/><span className="hidden sm:inline">About the model</span></a>
+          <a className="studio-action" href="https://github.com/Sahillatif0/sindhi-asr" aria-label="GitHub"><GithubLogo weight="fill"/><span className="hidden sm:inline">GitHub</span><ArrowUpRight className="hidden sm:block"/></a>
+          <button className="studio-action" aria-label="Settings" onClick={() => setSettingsOpen(true)}><GearSix/></button>
+        </nav>
       </header>
-
-      <main className="flex-1 max-w-[1160px] w-full mx-auto px-5 pt-14 sm:pt-20 pb-28 space-y-28">
-        {/* Clean Apple Product Hero (Unboxed, Airy, Confident) */}
-        <section id="studio" className="space-y-12">
-          <div className="max-w-3xl space-y-5">
-            <div className="flex items-center gap-3 text-[13px] text-[var(--text-secondary)]">
-              <span className="font-medium text-[var(--accent)]">Whisper Medium v1</span>
-              <span className="text-[var(--border-strong)]">|</span>
-              <span className="font-sindhi text-[16px] text-[var(--text-primary)]">
-                سنڌي آواز کان متن
-              </span>
+      <main className="mx-auto max-w-[1240px] px-4 sm:px-8 pb-20 space-y-20">
+        <section id="studio">
+          <div className="grid grid-cols-[1fr_32%] items-center py-6 sm:py-3">
+            <div>
+              <h1 className="studio-title">Sindhi speech to text</h1>
+              <p className="hidden sm:block mt-4 text-[clamp(16px,1.85vw,25px)] text-[var(--text-secondary)]">Play a sample to see how Whisper writes spoken Sindhi.</p>
             </div>
-
-            <h1 className="text-4xl sm:text-[54px] font-semibold tracking-[-0.038em] leading-[1.06] text-[var(--text-primary)]">
-              Perso-Arabic Sindhi speech recognition, built to run anywhere.
-            </h1>
-
-            <p className="text-[17px] text-[var(--text-secondary)] leading-relaxed max-w-[58ch]">
-              Fine-tuned from OpenAI Whisper Medium on Google FLEURS and ai4bharat/Rasa.
-              Listen to unseen Sindhi broadcasts below, adjust beam decoding live, or deploy the
-              738 MB INT8 build on CPU.
-            </p>
-
-            {/* Unboxed Apple Typographic Spec Strip */}
-            <div className="pt-2 flex flex-wrap items-center gap-x-8 gap-y-4">
-              <div>
-                <div className="font-mono-tech text-[22px] font-semibold tracking-tight">19.97%</div>
-                <div className="text-[12px] text-[var(--text-secondary)]">FLEURS Test WER</div>
-              </div>
-              <div className="h-8 w-px bg-[var(--border-hairline)] hidden sm:block" />
-              <div>
-                <div className="font-mono-tech text-[22px] font-semibold tracking-tight">8.22%</div>
-                <div className="text-[12px] text-[var(--text-secondary)]">Rasa Held-Out WER</div>
-              </div>
-              <div className="h-8 w-px bg-[var(--border-hairline)] hidden sm:block" />
-              <div>
-                <div className="font-mono-tech text-[22px] font-semibold tracking-tight">738 MB</div>
-                <div className="text-[12px] text-[var(--text-secondary)]">CTranslate2 INT8</div>
-              </div>
-              <div className="h-8 w-px bg-[var(--border-hairline)] hidden sm:block" />
-              <div>
-                <div className="font-mono-tech text-[22px] font-semibold tracking-tight">CC-BY-4.0</div>
-                <div className="text-[12px] text-[var(--text-secondary)]">Open Weights</div>
-              </div>
-            </div>
+            <Image src="/kingfisher.png" alt="" width={1536} height={1024} priority />
+            <p className="sm:hidden col-span-2 mt-3 text-[var(--text-secondary)]">Play a sample to see how Whisper writes spoken Sindhi.</p>
           </div>
-
-          {/* Authentic macOS App Window (Sidebar + Main Canvas, Zero Nested Boxes) */}
-          <div className="mac-frame rounded-[18px] overflow-hidden bg-[var(--bg-surface)]">
-            {/* macOS Window Titlebar */}
-            <div className="h-11 px-4 bg-[var(--bg-sidebar)] border-b border-[var(--border-hairline)] grid grid-cols-3 items-center">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-[#ff5f57]" />
-                <span className="w-3 h-3 rounded-full bg-[#febc2e]" />
-                <span className="w-3 h-3 rounded-full bg-[#28c840]" />
+          <div className="studio-line flex-wrap mb-4 text-lg">
+            {([["samples","Samples",PlayCircle],["record","Record",Microphone],["upload","Upload",UploadSimple]] as const).map(([mode,label,Icon]) => (
+              <button key={mode} className="studio-action studio-tab" aria-pressed={inputMode===mode}
+                disabled={isRecording || isTranscribing} onClick={() => changeSource(mode)}>
+                <Icon weight={inputMode===mode ? "fill" : "regular"}/>{label}
+              </button>
+            ))}
+            <button className="studio-action sm:ml-auto text-sm text-[var(--text-secondary)]" onClick={() => setSettingsOpen(true)}>
+              <GearSix/>{configured ? "Engine settings" : "Live input needs setup"}
+            </button>
+          </div>
+          <div className="studio-panel">
+            {inputMode === "samples" && (
+              <div className="studio-line studio-row">
+                <select className="studio-box min-w-0 truncate mr-auto" aria-label="Select sample" disabled={isTranscribing}
+                  value={sampleIndex} onChange={e => changeSource("samples", Number(e.target.value))}>
+                  {SAMPLE_CLIPS.map((clip,i) => <option key={clip.id} value={i}>{clip.title}</option>)}
+                </select>
+                <span className="hidden sm:inline text-[var(--text-secondary)]">{sampleIndex+1} of {SAMPLE_CLIPS.length}</span>
+                <div className="flex gap-2">
+                  {[-1,1].map(step => <button key={step} className="studio-box" disabled={isTranscribing}
+                    aria-label={step<0 ? "Previous sample" : "Next sample"} onClick={() => changeSource("samples",sampleIndex+step)}>
+                    {step<0 ? <CaretLeft/> : <CaretRight/>}
+                  </button>)}
+                </div>
               </div>
-
-              <div className="text-center text-[12px] font-medium text-[var(--text-secondary)] truncate">
-                {activeVariantObj.repoId}
-              </div>
-
-              <div className="flex justify-end items-center gap-2">
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    isRecording
-                      ? "bg-[#ff3b30] animate-pulse"
-                      : isTranscribing
-                      ? "bg-[var(--accent)] animate-pulse"
-                      : "bg-[#28c840]"
-                  }`}
-                />
-                <span className="text-[11.5px] text-[var(--text-secondary)] hidden sm:inline">
-                  {isRecording
-                    ? `Recording ${formatSec(recordSeconds)}`
-                    : isTranscribing
-                    ? "Decoding"
-                    : "Ready"}
-                </span>
-              </div>
-            </div>
-
-            {/* macOS Split View: Fixed Sidebar (320px) + Fluid Main Canvas */}
-            <div className="grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)]">
-              {/* LEFT MACOS SIDEBAR */}
-              <aside className="bg-[var(--bg-sidebar)] lg:border-r border-b lg:border-b-0 border-[var(--border-hairline)] p-5 flex flex-col justify-between gap-6">
-                <div className="space-y-5">
-                  {/* Native macOS Segmented Control (zero overlap, whitespace-nowrap) */}
-                  <div className="grid grid-cols-3 gap-0.5 p-0.5 rounded-[9px] bg-[var(--bg-control)]">
-                    {(
-                      [
-                        { id: "samples", label: "Samples" },
-                        { id: "record", label: "Record" },
-                        { id: "upload", label: "Upload" },
-                      ] as const
-                    ).map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => {
-                          setInputMode(tab.id);
-                          setErrorMsg(null);
-                          setLiveTranscript(null);
-                          setLiveLatency(null);
-                        }}
-                        className={`py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap transition-all cursor-pointer ${
-                          inputMode === tab.id
-                            ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
-                            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Mode Panel */}
-                  {inputMode === "samples" && (
-                    <div className="space-y-1">
-                      <div className="px-2 pb-1 text-[11px] font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                        Unseen Audio Clips
-                      </div>
-                      {SAMPLE_CLIPS.map((clip) => {
-                        const active = clip.id === selectedSampleId;
-                        return (
-                          <button
-                            key={clip.id}
-                            type="button"
-                            onClick={() => {
-                              setSelectedSampleId(clip.id);
-                              setLiveTranscript(null);
-                              setLiveLatency(null);
-                              setErrorMsg(null);
-                            }}
-                            className={`w-full text-left px-3 py-2.5 rounded-[10px] transition-colors cursor-pointer ${
-                              active
-                                ? "bg-[var(--accent)] text-white"
-                                : "text-[var(--text-primary)] hover:bg-[var(--bg-control)]"
-                            }`}
-                          >
-                            <div className="text-[13px] font-medium truncate">{clip.title}</div>
-                            <div
-                              className={`text-[11.5px] truncate mt-0.5 ${
-                                active ? "text-white/80" : "text-[var(--text-secondary)]"
-                              }`}
-                            >
-                              {clip.domain} · {clip.durationSec}s
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-
+            )}
+            <fieldset disabled={isTranscribing} className="min-w-0">
                   {inputMode === "record" && (
                     <div className="py-3 space-y-3">
                       <div className="text-[12.5px] text-[var(--text-secondary)] leading-relaxed">
@@ -578,9 +420,71 @@ export function SindhiStudioApp() {
                       </div>
                     </label>
                   )}
-                </div>
 
-                {/* Clean Flat Decoding Controls (macOS Inspector Rows) */}
+            </fieldset>
+            <audio ref={audioRef} src={activeAudioUrl ?? undefined}
+              onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)}
+              onLoadedMetadata={e => {
+                const el = e.currentTarget;
+                el.playbackRate = speed;
+                if (Number.isFinite(el.duration)) setDuration(el.duration);
+              }}
+              onDurationChange={e => { if (Number.isFinite(e.currentTarget.duration)) setDuration(e.currentTarget.duration); }}
+              onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)}/>
+            {(activeAudioUrl || isRecording) && (
+              <div className="studio-line studio-row flex-wrap">
+                {!isRecording && <button className="grid place-items-center rounded-full bg-[var(--accent)] text-white size-12 sm:size-16 hover:bg-[var(--accent-hover)]"
+                  aria-label={isPlaying ? "Pause" : "Play"} onClick={togglePlay}>
+                  {isPlaying ? <Pause size={26} weight="fill"/> : <Play size={26} weight="fill"/>}
+                </button>}
+                <div className="studio-track relative flex-1 min-w-[130px]">
+                  <WaveformVisualizer stream={micStream} isRecording={isRecording} url={activeAudioUrl} progress={currentTime/duration}/>
+                  {!isRecording && <>
+                    <span className="absolute inset-y-0 w-0.5 bg-[var(--accent)] before:absolute before:-left-1 before:size-2.5 before:bg-inherit before:rounded-full" style={{left:Math.min(100,currentTime/duration*100)+"%"}}/>
+                    <input type="range" aria-label="Seek audio" className="studio-seek" min="0" max={duration} step="0.01" value={currentTime}
+                      onChange={e => { if(audioRef.current) audioRef.current.currentTime = Number(e.target.value); }}/>
+                  </>}
+                </div>
+                {!isRecording && <div className="studio-line ml-auto text-sm tabular-nums text-[var(--text-secondary)]">
+                  {formatSec(currentTime)} / {formatSec(duration)}
+                  <select aria-label="Playback speed" className="studio-box" value={speed} onChange={e => {
+                    setSpeed(Number(e.target.value));
+                    if(audioRef.current) audioRef.current.playbackRate = Number(e.target.value);
+                  }}>{[0.5,0.75,1,1.25,1.5,2].map(rate => <option key={rate} value={rate}>{rate}?</option>)}</select>
+                </div>}
+              </div>
+            )}
+            {errorMsg && <p role="alert" className="py-3 text-red-600">{errorMsg}</p>}
+            {(inputMode !== "samples" || configured) && <button className="studio-box mt-4" disabled={isRecording || isTranscribing || !activeAudioUrl}
+              onClick={configured ? runTranscription : () => setSettingsOpen(true)}>
+              {isTranscribing ? "Transcribing?" : configured ? "Transcribe audio" : "Set up live transcription"}
+            </button>}
+            <div className="studio-line flex-wrap py-5">
+              <h2 className="mr-auto text-xl sm:text-2xl tracking-tight font-bold">Sindhi transcript</h2>
+              {displayedText && <div className="studio-line text-sm sm:text-base flex-wrap">
+                {inputMode==="samples" && <button className="studio-action" aria-pressed={outputView==="compare"} onClick={() => setOutputView(outputView==="compare"?"runb":"compare")}><Columns/>Compare</button>}
+                <button className="studio-action" onClick={() => copyText("transcript",displayedText)}>{copiedId==="transcript"? <><Check/>Copied</>:<><Copy/>Copy</>}</button>
+                <label className="studio-action relative"><DownloadSimple/>Download
+                  <select aria-label="Download transcript" className="absolute inset-0 w-full opacity-0" value="" onChange={e => exportFile(e.target.value as "txt"|"json"|"srt")}>
+                    <option disabled value="">Download as</option><option value="txt">Text</option><option value="json">JSON</option><option value="srt">SRT</option>
+                  </select>
+                </label>
+              </div>}
+            </div>
+            {displayedText ? <p className={`font-sindhi pb-5 break-words ${sindhiSizeClass}`} dir="rtl" lang="sd">{displayedText}</p> :
+              <p className="pb-6 text-[var(--text-secondary)]" role="status">{isTranscribing ? "Listening to your clip?" : "Your Sindhi text will appear here after transcription."}</p>}
+            {outputView==="compare" && inputMode==="samples" && <div className="border-t border-[var(--border-strong)] py-5">
+              <h3 className="font-semibold">Original Whisper Medium</h3><p className="text-sm">{activeSample.baseNote}</p>
+              <p dir="auto" className="font-sindhi text-2xl mt-4">{activeSample.baseOutput}</p>
+            </div>}
+          </div>
+          <div className="studio-line py-3 flex-wrap text-sm text-[var(--text-secondary)]">
+            {displayedText && <span className="mr-auto">{inputMode==="samples" && liveTranscript===null ? "Saved example ? " : ""}{wordCount} words ? {scriptPurity}% Arabic script ? {displayedLatency}s inference</span>}
+            <label>Text size <select className="ml-1" value={fontStep} onChange={e => setFontStep(Number(e.target.value) as 0|1|2)}>
+              <option value={0}>Small</option><option value={1}>Medium</option><option value={2}>Large</option></select></label>
+          </div>
+          <details className="border-y border-[var(--border-strong)] py-4">
+            <summary className="cursor-pointer">Model and decoding options ? {activeVariantObj.repoId.split("/")[1]}</summary>
                 <div className="pt-5 border-t border-[var(--border-hairline)] space-y-4">
                   <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
                     Decoding Options
@@ -691,231 +595,9 @@ export function SindhiStudioApp() {
                     </label>
                   </div>
                 </div>
-              </aside>
 
-              {/* RIGHT MAIN STUDIO CANVAS */}
-              <div className="p-6 sm:p-8 flex flex-col justify-between gap-6 min-w-0">
-                {/* Audio Transport & Waveform Strip */}
-                <div className="pb-6 border-b border-[var(--border-hairline)] space-y-4">
-                  <audio
-                    ref={audioRef}
-                    src={activeAudioUrl ?? undefined}
-                    onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-                    onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 25)}
-                    onEnded={() => setIsPlaying(false)}
-                  />
-
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="text-[15px] font-semibold truncate">
-                        {inputMode === "samples"
-                          ? activeSample.title
-                          : inputMode === "record"
-                          ? "Microphone Recording"
-                          : uploadedFile?.name || "Uploaded Audio"}
-                      </div>
-                      <div className="text-[12.5px] text-[var(--text-secondary)]">
-                        {inputMode === "samples"
-                          ? activeSample.subtitle
-                          : "16 kHz mono Sindhi speech input"}
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      disabled={isTranscribing || isRecording}
-                      onClick={runTranscription}
-                      className="h-9 px-4 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-45 text-white text-[13px] font-medium transition-colors whitespace-nowrap cursor-pointer"
-                    >
-                      {isTranscribing ? "Transcribing..." : "Transcribe"}
-                    </button>
-                  </div>
-
-                  {/* Waveform + Scrub Controls */}
-                  <div className="flex items-center gap-4">
-                    <button
-                      type="button"
-                      disabled={!activeAudioUrl}
-                      onClick={togglePlay}
-                      className="w-10 h-10 rounded-full bg-[var(--text-primary)] text-[var(--bg-surface)] disabled:opacity-30 flex items-center justify-center shrink-0 transition-transform active:scale-95 cursor-pointer"
-                      aria-label={isPlaying ? "Pause" : "Play"}
-                    >
-                      {isPlaying ? <Pause size={16} weight="fill" /> : <Play size={16} weight="fill" />}
-                    </button>
-
-                    <div className="flex-1 min-w-0 space-y-1.5">
-                      <WaveformVisualizer
-                        stream={micStream}
-                        isRecording={isRecording}
-                        url={activeAudioUrl}
-                        progress={currentTime / duration}
-                      />
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono-tech text-[11px] text-[var(--text-tertiary)] w-10">
-                          {formatSec(currentTime)}
-                        </span>
-                        <input
-                          type="range"
-                          min={0}
-                          max={duration || 25}
-                          step={0.1}
-                          value={currentTime}
-                          disabled={!activeAudioUrl}
-                          onChange={(e) => {
-                            const val = Number(e.target.value);
-                            setCurrentTime(val);
-                            if (audioRef.current) audioRef.current.currentTime = val;
-                          }}
-                          className="mac-slider flex-1"
-                        />
-                        <span className="font-mono-tech text-[11px] text-[var(--text-tertiary)] w-10 text-right">
-                          {formatSec(duration)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Error Alert */}
-                {errorMsg && (
-                  <div className="p-3.5 rounded-[10px] bg-[#ff3b30]/10 text-[#d70015] dark:text-[#ff6961] text-[13px] flex items-start gap-2.5">
-                    <WarningCircle size={18} className="shrink-0 mt-0.5" />
-                    <div className="space-y-1">
-                      <p>{errorMsg}</p>
-                      <button
-                        type="button"
-                        onClick={() => setSettingsOpen(true)}
-                        className="underline font-medium cursor-pointer"
-                      >
-                        Configure Engine Settings
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Main Perso-Arabic RTL Transcript Canvas */}
-                <div className="flex-1 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="inline-flex p-0.5 rounded-[8px] bg-[var(--bg-control)]">
-                      <button
-                        type="button"
-                        onClick={() => setOutputView("runb")}
-                        className={`px-3 py-1 rounded-[6px] text-[12px] font-medium whitespace-nowrap cursor-pointer ${
-                          outputView === "runb"
-                            ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
-                            : "text-[var(--text-secondary)]"
-                        }`}
-                      >
-                        Run B Output
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setOutputView("compare")}
-                        className={`px-3 py-1 rounded-[6px] text-[12px] font-medium whitespace-nowrap cursor-pointer ${
-                          outputView === "compare"
-                            ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
-                            : "text-[var(--text-secondary)]"
-                        }`}
-                      >
-                        Compare vs. Base
-                      </button>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 text-[12px]">
-                      <button
-                        type="button"
-                        onClick={() => setFontStep((s) => (s > 0 ? ((s - 1) as 0 | 1 | 2) : 0))}
-                        className="w-7 h-7 rounded-[7px] bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] font-medium cursor-pointer"
-                        aria-label="Decrease text size"
-                      >
-                        A-
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setFontStep((s) => (s < 2 ? ((s + 1) as 0 | 1 | 2) : 2))}
-                        className="w-7 h-7 rounded-[7px] bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] font-medium cursor-pointer"
-                        aria-label="Increase text size"
-                      >
-                        A+
-                      </button>
-                    </div>
-                  </div>
-
-                  {isTranscribing ? (
-                    <div className="py-8 space-y-3">
-                      <div className="h-5 w-11/12 ml-auto rounded bg-[var(--bg-control)] animate-pulse" />
-                      <div className="h-5 w-4/5 ml-auto rounded bg-[var(--bg-control)] animate-pulse" />
-                      <div className="h-5 w-2/3 ml-auto rounded bg-[var(--bg-control)] animate-pulse" />
-                    </div>
-                  ) : displayedText ? (
-                    <p
-                      dir="rtl"
-                      lang="sd"
-                      className={`font-sindhi text-right text-[var(--text-primary)] ${sindhiSizeClass}`}
-                    >
-                      {displayedText}
-                    </p>
-                  ) : (
-                    <div className="py-12 text-center text-[13.5px] text-[var(--text-tertiary)]">
-                      Press Transcribe to decode audio into Perso-Arabic Sindhi.
-                    </div>
-                  )}
-
-                  {/* Clean Baseline Comparison Strip */}
-                  {outputView === "compare" && inputMode === "samples" && (
-                    <div className="pt-5 border-t border-[var(--border-hairline)] space-y-1.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
-                        <span className="font-mono-tech uppercase tracking-wider text-[var(--text-tertiary)]">
-                          Base openai/whisper-medium
-                        </span>
-                        <span className="text-[#d70015] dark:text-[#ff6961] font-medium">
-                          {activeSample.baseNote}
-                        </span>
-                      </div>
-                      <p className="text-[13.5px] text-[var(--text-secondary)] leading-relaxed break-words">
-                        {activeSample.baseOutput}
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Bottom Telemetry & Export Bar */}
-                <div className="pt-5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
-                  <div className="font-mono-tech text-[11.5px] text-[var(--text-secondary)] flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <span>{wordCount} words</span>
-                    <span>{scriptPurity}% Perso-Arabic</span>
-                    {displayedLatency !== null && <span>{displayedLatency}s</span>}
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={!displayedText}
-                      onClick={() => copyText("transcript", displayedText)}
-                      className="h-8 px-3 rounded-[8px] bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] disabled:opacity-35 text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      {copiedId === "transcript" ? <Check size={14} /> : <Copy size={14} />}
-                      <span>{copiedId === "transcript" ? "Copied" : "Copy"}</span>
-                    </button>
-                    {(["txt", "json", "srt"] as const).map((ext) => (
-                      <button
-                        key={ext}
-                        type="button"
-                        disabled={!displayedText}
-                        onClick={() => exportFile(ext)}
-                        className="h-8 px-2.5 rounded-[8px] bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] disabled:opacity-35 font-mono-tech text-[11.5px] inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <DownloadSimple size={13} />
-                        <span>.{ext}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          </details>
         </section>
-
         {/* Clean Unboxed Benchmarks Section */}
         <section id="benchmarks" className="grid grid-cols-1 lg:grid-cols-12 gap-12 pt-4">
           <div className="lg:col-span-7 space-y-6">
@@ -1161,7 +843,7 @@ export function SindhiStudioApp() {
             className="w-full max-w-md rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl overflow-hidden"
           >
             <div className="px-5 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between">
-              <span className="font-semibold text-[14.5px]">Inference Engine</span>
+              <span className="font-semibold text-[14.5px]">Studio settings</span><button aria-label="Toggle theme" onClick={() => setDarkMode(!darkMode)}>{darkMode ? <Sun/> : <Moon/>}</button>
               <button
                 type="button"
                 onClick={() => setSettingsOpen(false)}
