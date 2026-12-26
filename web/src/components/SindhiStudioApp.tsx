@@ -747,8 +747,8 @@ export function SindhiStudioApp() {
                       <WaveformVisualizer
                         stream={micStream}
                         isRecording={isRecording}
-                        isPlaying={isPlaying}
-                        accentColor={darkMode ? "#2997ff" : "#0071e3"}
+                        url={activeAudioUrl}
+                        progress={currentTime / duration}
                       />
                       <div className="flex items-center gap-3">
                         <span className="font-mono-tech text-[11px] text-[var(--text-tertiary)] w-10">

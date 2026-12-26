@@ -1,113 +1,75 @@
-"use client";
+﻿"use client";
 
-import React, { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 
-interface WaveformVisualizerProps {
+interface Props {
   stream: MediaStream | null;
   isRecording: boolean;
-  isPlaying: boolean;
-  accentColor?: string;
+  url: string | null;
+  progress: number;
 }
 
-export function WaveformVisualizer({
-  stream,
-  isRecording,
-  isPlaying,
-  accentColor = "#0071e3",
-}: WaveformVisualizerProps) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+const empty = Array<number>(160).fill(0);
+
+export function WaveformVisualizer({ stream, isRecording, url, progress }: Props) {
+  const [bars, setBars] = useState(empty);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let rafId = 0;
-    let audioCtx: AudioContext | null = null;
-    let analyser: AnalyserNode | null = null;
-    let dataArray: Uint8Array<ArrayBuffer> | null = null;
-
+    setBars(empty);
+    if (!window.AudioContext || (!url && !stream)) return;
+    const context = new AudioContext();
+    const controller = new AbortController();
+    const { signal } = controller;
+    let frame = 0;
     if (isRecording && stream) {
-      audioCtx = new AudioContext();
-      const source = audioCtx.createMediaStreamSource(stream);
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 128;
-      source.connect(analyser);
-      dataArray = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 512;
+      context.createMediaStreamSource(stream).connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const draw = () => {
+        analyser.getByteFrequencyData(data);
+        setBars(empty.map((_, i) => data[i] / 255));
+        frame = requestAnimationFrame(draw);
+      };
+      draw();
+    } else if (url) {
+      // Keep native playback available even for large or unsupported files.
+      const load = async () => {
+        const response = await fetch(url, { signal });
+        if (!response.ok || Number(response.headers.get("content-length")) > 16_000_000) return;
+        const buffer = await context.decodeAudioData(await response.arrayBuffer());
+        if (signal.aborted) return;
+        const samples = buffer.getChannelData(0);
+        const stride = samples.length / empty.length;
+        const peaks = empty.map((_, i) => {
+          let peak = 0;
+          for (let j = Math.floor(i * stride); j < Math.floor((i + 1) * stride); j++) {
+            peak = Math.max(peak, Math.abs(samples[j]));
+          }
+          return peak;
+        });
+        const max = Math.max(0.001, ...peaks);
+        setBars(peaks.map(peak => peak / max));
+      };
+      load().catch(() => {}).finally(() => {
+        if (!signal.aborted) void context.close();
+      });
     }
-
-    const bars = 48;
-    const draw = (time: number) => {
-      const dpr = window.devicePixelRatio || 1;
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-      }
-
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, width, height);
-
-      const gap = 3;
-      const barWidth = Math.max(2, (width - gap * (bars - 1)) / bars);
-      const midY = height / 2;
-
-      if (analyser && dataArray) {
-        analyser.getByteFrequencyData(dataArray);
-      }
-
-      for (let i = 0; i < bars; i++) {
-        let amp = 0.08;
-        if (isRecording && dataArray) {
-          const idx = Math.floor((i / bars) * (dataArray.length * 0.7));
-          amp = Math.max(0.08, dataArray[idx] / 255);
-        } else if (isPlaying) {
-          const wave1 = Math.sin(time * 0.006 + i * 0.38) * 0.35 + 0.4;
-          const wave2 = Math.cos(time * 0.009 - i * 0.22) * 0.25 + 0.3;
-          const envelope = Math.sin((i / (bars - 1)) * Math.PI);
-          amp = Math.max(0.1, (wave1 * 0.6 + wave2 * 0.4) * (0.4 + envelope * 0.6));
-        } else {
-          const envelope = Math.sin((i / (bars - 1)) * Math.PI);
-          amp = 0.08 + envelope * 0.14 * (0.6 + 0.4 * Math.sin(i * 0.7));
-        }
-
-        const barHeight = Math.max(4, amp * (height - 10));
-        const x = i * (barWidth + gap);
-        const y = midY - barHeight / 2;
-
-        ctx.fillStyle = isRecording
-          ? "#ff3b30"
-          : isPlaying
-          ? accentColor
-          : "rgba(134, 134, 139, 0.38)";
-
-        ctx.beginPath();
-        ctx.roundRect(x, y, barWidth, barHeight, 999);
-        ctx.fill();
-      }
-
-      ctx.restore();
-      rafId = requestAnimationFrame(draw);
-    };
-
-    rafId = requestAnimationFrame(draw);
-
     return () => {
-      cancelAnimationFrame(rafId);
-      if (audioCtx) {
-        audioCtx.close().catch(() => {});
-      }
+      controller.abort();
+      cancelAnimationFrame(frame);
+      if (context.state !== "closed") void context.close();
     };
-  }, [stream, isRecording, isPlaying, accentColor]);
+  }, [url, stream, isRecording]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="h-14 w-full block"
-      aria-label="Audio waveform visualizer"
-    />
+    <svg viewBox="0 0 960 80" preserveAspectRatio="none" className="block h-16 w-full" aria-hidden>
+      {bars.map((peak, i) => {
+        const h = 4 + peak * 66;
+        return <rect key={i} x={6*i+1} y={40-h/2} width="4" height={h} rx="2"
+          fill={isRecording || i < progress * bars.length ? "var(--accent)" : "currentColor"}
+          opacity={isRecording || i < progress * bars.length ? 1 : 0.24} />;
+      })}
+    </svg>
   );
 }
