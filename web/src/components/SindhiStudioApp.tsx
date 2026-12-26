@@ -34,7 +34,7 @@ import { WaveformVisualizer } from "./WaveformVisualizer";
 type InputMode = "samples" | "record" | "upload";
 type OutputView = "runb" | "compare";
 
-export function SindhiStudioApp() {
+export function SindhiStudioApp({ serverConfigured }: { serverConfigured: boolean }) {
   const [darkMode, setDarkMode] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -116,6 +116,9 @@ export function SindhiStudioApp() {
     }
   }, [activeAudioUrl]);
 
+  useEffect(() => () => { if (uploadedUrl) URL.revokeObjectURL(uploadedUrl); }, [uploadedUrl]);
+  useEffect(() => () => { if (recordedUrl) URL.revokeObjectURL(recordedUrl); }, [recordedUrl]);
+
   const rawText = useMemo(() => {
     if (inputMode === "samples" && liveTranscript === null) {
       return activeSample.outputs[modelVariant].text;
@@ -149,6 +152,8 @@ export function SindhiStudioApp() {
     setErrorMsg(null);
     setLiveTranscript(null);
     try {
+      audioRef.current?.pause();
+      setLiveLatency(null);
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       setMicStream(stream);
       const recorder = new MediaRecorder(stream);
@@ -183,6 +188,7 @@ export function SindhiStudioApp() {
     if (!file) return;
     setErrorMsg(null);
     setLiveTranscript(null);
+    setLiveLatency(null);
     setUploadedFile(file);
     setUploadedUrl(URL.createObjectURL(file));
   };
@@ -200,7 +206,7 @@ export function SindhiStudioApp() {
   const runTranscription = async () => {
     setErrorMsg(null);
 
-    if (inputMode === "samples" && !customEndpoint && !hfToken) {
+    if (inputMode === "samples" && !configured) {
       setIsTranscribing(true);
       setLiveTranscript(null);
       await new Promise((r) => setTimeout(r, 360));
@@ -298,7 +304,7 @@ export function SindhiStudioApp() {
   const activeVariantObj = MODEL_VARIANTS.find((m) => m.id === modelVariant)!;
   const [speed, setSpeed] = useState(1);
   const sampleIndex = SAMPLE_CLIPS.indexOf(activeSample);
-  const configured = Boolean(customEndpoint || hfToken);
+  const configured = serverConfigured || Boolean(customEndpoint.trim() || hfToken.trim());
   const changeSource = (mode: InputMode, index = sampleIndex) => {
     setInputMode(mode);
     setSelectedSampleId(SAMPLE_CLIPS[(index + SAMPLE_CLIPS.length) % SAMPLE_CLIPS.length].id);
@@ -499,7 +505,8 @@ export function SindhiStudioApp() {
                       value={modelVariant}
                       onChange={(e) => {
                         setModelVariant(e.target.value as ModelVariantId);
-                        if (inputMode === "samples") setLiveTranscript(null);
+                        setLiveTranscript(null);
+                        setLiveLatency(null);
                       }}
                       className="w-full h-9 px-2.5 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[12.5px] font-medium outline-none cursor-pointer"
                     >
@@ -856,7 +863,7 @@ export function SindhiStudioApp() {
               <p className="text-[var(--text-secondary)] leading-relaxed">
                 The 4 unseen Sindhi samples work immediately. For live microphone or custom file
                 transcription, connect a FastAPI / Colab / OCI endpoint or Hugging Face token
-                (kept in browser memory only).
+                (sent with transcription requests).
               </p>
               <div className="space-y-1.5">
                 <label className="font-medium block">Custom ASR Endpoint URL</label>
