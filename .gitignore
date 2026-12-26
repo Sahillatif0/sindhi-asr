@@ -4,6 +4,7 @@ rasa_sd_storage/
 unseen_test_audio/
 hf_space/examples/
 *.wav
+!web/public/samples/*.wav
 *.mp3
 *.m4a
 *.ogg
@@ -21,6 +22,9 @@ venv/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+web/node_modules/
+web/.next/
+web/.vercel/
 
 # Secrets & credentials
 .env
