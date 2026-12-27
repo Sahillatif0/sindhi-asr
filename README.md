@@ -8,7 +8,7 @@
 
 > **Interactive Sample Demo:** [**sindhi-asr-studio.vercel.app**](https://sindhi-asr-studio.vercel.app) — Listen to four included Sindhi clips, compare saved Run B outputs with base Whisper Medium, and explore published model exports. The public demo is static and does not accept audio uploads, tokens, or backend URLs. Use the local quickstart below for new transcription.
 >
-> **Open-source Sindhi Automatic Speech Recognition (ASR / Speech-to-Text — سنڌي آواز کان متن)** fine-tuned from `openai/whisper-medium` to transcribe spoken Sindhi into **Perso-Arabic Sindhi script (`سنڌي`)**.
+> **Open-source Sindhi Automatic Speech Recognition (ASR / Speech-to-Text — سنڌي آواز کان لکڻي)** fine-tuned from `openai/whisper-medium` to transcribe spoken Sindhi into **Perso-Arabic Sindhi script (`سنڌي`)**.
 > Achieves **19.97% WER / 8.60% CER** on `google/fleurs` (`sd_in` test), **16.17% WER** on pure Sindhi, **8.22% WER** on held-out `ai4bharat/Rasa`, and **17.50% WER** on unseen `SaUrSiSynth` voices (vs. `>100%` WER for base `openai/whisper-medium`).
 
 ---
