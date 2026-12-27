@@ -15,11 +15,11 @@
 
 ## Pretrained Models on Hugging Face
 
-| Repository | Format | Size | Best For |
-| :--- | :--- | ---: | :--- |
-| [**`sahillatif0/whisper-medium-sindhi`**](https://huggingface.co/sahillatif0/whisper-medium-sindhi) | PyTorch `safetensors` (FP16) | 1.46 GB | Hugging Face `transformers`, GPU inference, further fine-tuning |
-| [**`sahillatif0/faster-whisper-medium-sindhi`**](https://huggingface.co/sahillatif0/faster-whisper-medium-sindhi) | CTranslate2 (`float16`) | 1.46 GB | `faster-whisper` on GPU (`float16`/`int8_float16`) or CPU (`int8`) |
-| [**`sahillatif0/faster-whisper-medium-sindhi-int8`**](https://huggingface.co/sahillatif0/faster-whisper-medium-sindhi-int8) | CTranslate2 (`int8`) | **738 MB** | Fast CPU / low-RAM deployments (~1.5–2 GB RAM) |
+| Repository | Format | Size | All-time downloads | Best For |
+| :--- | :--- | ---: | ---: | :--- |
+| [**`sahillatif0/whisper-medium-sindhi`**](https://huggingface.co/sahillatif0/whisper-medium-sindhi) | PyTorch `safetensors` (FP16) | 1.46 GB | [![All-time downloads for sahillatif0/whisper-medium-sindhi](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhuggingface.co%2Fapi%2Fmodels%2Fsahillatif0%2Fwhisper-medium-sindhi%3Fexpand%255B%255D%3DdownloadsAllTime&query=%24.downloadsAllTime&label=downloads&color=blue)](https://huggingface.co/sahillatif0/whisper-medium-sindhi) | Hugging Face `transformers`, GPU inference, further fine-tuning |
+| [**`sahillatif0/faster-whisper-medium-sindhi`**](https://huggingface.co/sahillatif0/faster-whisper-medium-sindhi) | CTranslate2 (`float16`) | 1.46 GB | [![All-time downloads for sahillatif0/faster-whisper-medium-sindhi](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhuggingface.co%2Fapi%2Fmodels%2Fsahillatif0%2Ffaster-whisper-medium-sindhi%3Fexpand%255B%255D%3DdownloadsAllTime&query=%24.downloadsAllTime&label=downloads&color=blue)](https://huggingface.co/sahillatif0/faster-whisper-medium-sindhi) | `faster-whisper` on GPU (`float16`/`int8_float16`) or CPU (`int8`) |
+| [**`sahillatif0/faster-whisper-medium-sindhi-int8`**](https://huggingface.co/sahillatif0/faster-whisper-medium-sindhi-int8) | CTranslate2 (`int8`) | **738 MB** | [![All-time downloads for sahillatif0/faster-whisper-medium-sindhi-int8](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhuggingface.co%2Fapi%2Fmodels%2Fsahillatif0%2Ffaster-whisper-medium-sindhi-int8%3Fexpand%255B%255D%3DdownloadsAllTime&query=%24.downloadsAllTime&label=downloads&color=blue)](https://huggingface.co/sahillatif0/faster-whisper-medium-sindhi-int8) | Fast CPU / low-RAM deployments (~1.5–2 GB RAM) |
 
 ---
 
